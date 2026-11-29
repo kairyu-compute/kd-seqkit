@@ -1,3 +1,19 @@
+# KishuSeq 0.1.0rc1 (MIT Rust-Accelerated SeqKit v2.14.0 Flavor)
+
+KishuSeq is a Kairyu Compute optimized flavor of upstream **SeqKit v2.14.0**
+(`shenwei356/seqkit`, commit `facf0f7120483f9e39725c66dd83f5f14e048afd`),
+preserving 100% of upstream SeqKit subcommands and flags while accelerating
+high-volume DNA FASTA/FASTQ operations (`stats`, `fq2fa`, `seq`, `fx2tab`,
+`rmdup`, and `sort`) through a statically linked Rust core (`crates/kishuseq-core`).
+
+- **Build**: `make` (builds `crates/kishuseq-core` as `libkishuseq_core.a` and links `kishuseq` via CGo)
+- **Pure-Go baseline**: `make stock` (builds upstream pure-Go `stock-seqkit`)
+- **Escape hatch**: set `KISHUSEQ_FORCE_UPSTREAM=1` to bypass the Rust fast path and invoke upstream Go SeqKit directly
+- **Test and parity**: `make test` and `python3 tests/ci_kishuseq_parity.py --kishuseq ./kishuseq --stock ./stock-seqkit --repo-tests-dir ./tests`
+- **License and notices**: MIT License (`LICENSE` preserves Wei Shen and Oxford Nanopore Technologies copyright); see `THIRD_PARTY_NOTICES.md` for Rust crate and Go module attributions
+
+---
+
 # SeqKit - a cross-platform and ultrafast toolkit for FASTA/Q file manipulation
 
 - [**Try SeqKit in your browser**](https://sandbox.bio/tutorials/seqkit-intro) (Tutorials and Exercises provided by [sandbox.bio](https://sandbox.bio/tutorials/seqkit-intro))

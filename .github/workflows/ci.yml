@@ -1,0 +1,58 @@
+name: KishuSeq CI
+
+on:
+  push:
+    branches:
+      - main
+      - "release/**"
+    tags:
+      - "v*"
+  pull_request:
+
+jobs:
+  build-and-parity:
+    name: Build, Test, and Parity (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-15
+          - ubuntu-24.04-arm
+          - ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - name: Build Rust static library and KishuSeq binary
+        run: |
+          make BIN=./kishuseq
+
+      - name: Build pure-Go stock SeqKit v2.14.0 baseline
+        run: |
+          make stock STOCK_BIN=./stock-seqkit
+
+      - name: Run Rust unit tests
+        run: |
+          cargo test --release --manifest-path crates/kishuseq-core/Cargo.toml
+
+      - name: Run upstream Go command tests
+        run: |
+          CGO_ENABLED=1 go test ./seqkit/cmd/...
+
+      - name: Run differential byte-for-byte parity suite
+        run: |
+          python3 tests/ci_kishuseq_parity.py \
+            --kishuseq ./kishuseq \
+            --stock ./stock-seqkit \
+            --repo-tests-dir ./tests

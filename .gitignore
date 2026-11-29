@@ -45,3 +45,11 @@ dataset_C.fq*
 dataset_Ca.fq*
 
 *.pprof
+
+# KishuSeq Rust/Go build artifacts
+target/
+crates/kishuseq-core/target/
+kishuseq
+stock-seqkit
+seqkit/kishuseq
+

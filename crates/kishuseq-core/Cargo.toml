@@ -1,0 +1,25 @@
+[package]
+name = "kishuseq-core"
+version = "0.1.0-rc.1"
+edition = "2021"
+license = "MIT"
+description = "KishuSeq Rust fast-path core for SeqKit v2.14.0"
+
+[lib]
+name = "kishuseq_core"
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
+hashbrown = { version = "0.15", default-features = false, features = ["inline-more", "raw-entry"] }
+itoa = "1.0"
+libdeflater = "1.25"
+memchr = "2.7"
+rayon = "1.10"
+twox-hash = { version = "2.1", default-features = false, features = ["xxhash3_128", "xxhash64"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = false

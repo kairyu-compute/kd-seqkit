@@ -30,6 +30,9 @@ import (
 	"github.com/shenwei356/seqkit/v2/seqkit/cmd"
 )
 
+// coreDigest is injected via -ldflags in Makefile so Go always relinks when libkishuseq_core.a changes.
+var coreDigest = "dev"
+
 var logFormat = logging.MustStringFormatter(
 	// `%{color}%{time:15:04:05.000} %{shortfunc} ▶ %{level:.4s} %{id:03x}%{color:reset} %{message}`,
 	`%{color}[%{level:.4s}]%{color:reset} %{message}`,
@@ -54,6 +57,10 @@ func main() {
 
 	// go tool pprof -http=:8080 mem.pprof
 	// defer profile.Start(profile.MemProfile, profile.MemProfileRate(1), profile.ProfilePath(".")).Stop()
+
+	if rc := tryFastpath(os.Args); rc != fastpathFallbackCode {
+		os.Exit(rc)
+	}
 
 	cmd.Execute()
 
